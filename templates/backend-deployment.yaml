@@ -2,26 +2,26 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: portfolio-frontend
+  name: portfolio-backend
   namespace: {{ .Values.global.namespace }}
   labels:
     {{- include "portfolio.labels" . | nindent 4 }}
 
 spec:
-  replicas: {{ .Values.frontend.replicaCount }}
+  replicas: {{ .Values.backend.replicaCount }}
 
   selector:
     matchLabels:
-      app: portfolio-frontend
+      app: portfolio-backend
 
   template:
     metadata:
       labels:
-        app: portfolio-frontend
+        app: portfolio-backend
         {{- include "portfolio.labels" . | nindent 8 }}
 
     spec:
-      serviceAccountName: portfolio-frontend
+      serviceAccountName: portfolio-backend
       securityContext:
         runAsNonRoot: true
         runAsUser: 1001
@@ -30,40 +30,44 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: frontend
-          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
-          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
 
           ports:
             - name: http
-              containerPort: 3000
+              containerPort: 8000
               protocol: TCP
+
+          env:
+            {{- range $key, $value := .Values.backend.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+
+          envFrom:
+            - secretRef:
+                name: {{ .Values.backend.envFromSecret }}
 
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
+            readOnlyRootFilesystem: false
             runAsNonRoot: true
             capabilities:
               drop:
                 - ALL
 
           resources:
-            {{- toYaml .Values.frontend.resources | nindent 12 }}
+            {{- toYaml .Values.backend.resources | nindent 12 }}
 
           livenessProbe:
-            # httpGet:
-            #   path: {{ .Values.frontend.probes.liveness.path }}
-            #   port: http
             tcpSocket:
               port: http
-            initialDelaySeconds: {{ .Values.frontend.probes.liveness.initialDelaySeconds }}
-            periodSeconds: {{ .Values.frontend.probes.liveness.periodSeconds }}
+            initialDelaySeconds: {{ .Values.backend.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.backend.probes.liveness.periodSeconds }}
 
           readinessProbe:
-            # httpGet:
-            #   path: {{ .Values.frontend.probes.readiness.path }}
-            #   port: http
             tcpSocket:
               port: http
-            initialDelaySeconds: {{ .Values.frontend.probes.readiness.initialDelaySeconds }}
-            periodSeconds: {{ .Values.frontend.probes.readiness.periodSeconds }}
+            initialDelaySeconds: {{ .Values.backend.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.backend.probes.readiness.periodSeconds }}
