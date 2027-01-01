@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portfolio
+  namespace: argocd            # the namespace Argo CD is installed in
+spec:
+  project: tenant-samir
+  source:
+    repoURL: https://github.com/sajit21/helm-portfolio.git
+    targetRevision: main
+    path: .
+    helm:
+      releaseName: portfolio
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc     # same cluster as Argo CD
+    namespace: samir-ns1
+  syncPolicy:
+    automated:
+      prune: false             # Git removals do not delete live resources
+      selfHeal: true           # manual cluster changes are reverted to match Git
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
