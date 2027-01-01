@@ -1,5 +1,5 @@
 global:
-  namespace: portfolio-prod
+  namespace: samir-ns1
   environment: production
 
 backend:
