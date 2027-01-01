@@ -7,7 +7,7 @@ backend:
 
   image:
     repository: docker.io/sajit21/portfolio-backend
-    tag: "d5b67c4"
+    tag: "79cacb1"
     pullPolicy: IfNotPresent
 
   resources:
@@ -18,26 +18,24 @@ backend:
       cpu: 500m
       memory: 256Mi
 
+  envFromSecret: "portfolio-backend-secrets"
+
+  env:
+    CORS_ORIGINS: "http://10.10.10.131:30080"
+    COOKIE_SECURE: "false"     # change to "true" once you have HTTPS
+
   probes:
     liveness:
-      path: /healthz
       initialDelaySeconds: 15
       periodSeconds: 10
-
     readiness:
-      path: /ready
       initialDelaySeconds: 5
       periodSeconds: 5
 
-  # podSecurityContext:
-  #   runAsNonRoot: true
-  #   runAsUser: 10001
-
   service:
-    type: ClusterIP
-    port: 3000
-
-  envFromSecret: "portfolio-backend-secrets"
+    type: NodePort
+    port: 8000
+    nodePort: 30800
 
 
 frontend:
@@ -45,16 +43,16 @@ frontend:
 
   image:
     repository: docker.io/sajit21/portfolio-frontend
-    tag: "d5b67c4"
+    tag: "79cacb1"
     pullPolicy: IfNotPresent
 
   resources:
     requests:
       cpu: 50m
-      memory: 64Mi
+      memory: 128Mi
     limits:
       cpu: 250m
-      memory: 128Mi
+      memory: 256Mi
 
   probes:
     liveness:
@@ -68,8 +66,9 @@ frontend:
       periodSeconds: 5
 
   service:
-    type: ClusterIP
+    type: NodePort  
     port: 80
+    nodePort: 30080
 
 
 podDisruptionBudget:

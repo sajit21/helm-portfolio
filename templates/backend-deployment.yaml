@@ -21,6 +21,7 @@ spec:
         {{- include "portfolio.labels" . | nindent 8 }}
 
     spec:
+      serviceAccountName: portfolio-backend
       containers:
         - name: backend
 
@@ -32,6 +33,12 @@ spec:
             - name: http
               containerPort: 8000
               protocol: TCP
+
+          env:
+            {{- range $key, $value := .Values.backend.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
 
           envFrom:
             - secretRef:
@@ -45,15 +52,20 @@ spec:
             {{- toYaml .Values.backend.resources | nindent 12 }}
 
           livenessProbe:
-            httpGet:
-              path: {{ .Values.backend.probes.liveness.path }}
+            # httpGet:
+            #   path: {{ .Values.backend.probes.liveness.path }}
+            #   port: http
+            tcpSocket:
               port: http
+
             initialDelaySeconds: {{ .Values.backend.probes.liveness.initialDelaySeconds }}
             periodSeconds: {{ .Values.backend.probes.liveness.periodSeconds }}
 
           readinessProbe:
-            httpGet:
-              path: {{ .Values.backend.probes.readiness.path }}
+            # httpGet:
+            #   path: {{ .Values.backend.probes.readiness.path }}
+            #   port: http
+            tcpSocket:
               port: http
             initialDelaySeconds: {{ .Values.backend.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.backend.probes.readiness.periodSeconds }}

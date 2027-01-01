@@ -38,15 +38,19 @@ spec:
             {{- toYaml .Values.frontend.resources | nindent 12 }}
 
           livenessProbe:
-            httpGet:
-              path: {{ .Values.frontend.probes.liveness.path }}
+            # httpGet:
+            #   path: {{ .Values.frontend.probes.liveness.path }}
+            #   port: http
+            tcpSocket:
               port: http
             initialDelaySeconds: {{ .Values.frontend.probes.liveness.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.probes.liveness.periodSeconds }}
 
           readinessProbe:
-            httpGet:
-              path: {{ .Values.frontend.probes.readiness.path }}
+            # httpGet:
+            #   path: {{ .Values.frontend.probes.readiness.path }}
+            #   port: http
+            tcpSocket:
               port: http
             initialDelaySeconds: {{ .Values.frontend.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.frontend.probes.readiness.periodSeconds }}
