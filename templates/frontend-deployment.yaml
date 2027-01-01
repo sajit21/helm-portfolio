@@ -22,17 +22,30 @@ spec:
 
     spec:
       serviceAccountName: portfolio-frontend
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: frontend
-
           image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
-
           imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
 
           ports:
             - name: http
               containerPort: 3000
               protocol: TCP
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
 
           resources:
             {{- toYaml .Values.frontend.resources | nindent 12 }}
